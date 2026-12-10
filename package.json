@@ -1,0 +1,20 @@
+{
+  "name": "focuslab",
+  "version": "1.0.0",
+  "description": "> **An IB MYP Community Project by Vivaan Jha & Reyansh Passari**   > *School: Victorious Kidss Educares (IB World School, Pune)*   > *Supervisor: Reema Ma'am*",
+  "main": "electron.js",
+  "scripts": {
+    "dev": "vite",
+    "app": "vite --open",
+    "start": "vite --open",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron": "electron electron.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

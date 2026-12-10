@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusLab | Concentration & Attention Training</title>
+  
+  <!-- Calming Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-slate-700">
+
+  <!-- ==================== HEADER NAVIGATION ==================== -->
+  <header class="border-b border-slate-800/80 bg-[#0e121a]/90 sticky top-0 z-40 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="App.switchView('study')">
+        <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700/80 flex items-center justify-center text-xs font-bold text-slate-200">
+          FL
+        </div>
+        <div>
+          <span class="font-bold text-base tracking-tight text-white">FocusLab</span>
+          <span class="text-[10px] text-slate-400 block -mt-1 font-mono">Workspace Calm</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-medium">
+        <button data-nav="study" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white border border-slate-700 transition">
+          1. Study Time
+        </button>
+        <button data-nav="gym" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">
+          2. Attention Trainer
+        </button>
+        <button data-nav="sound" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">
+          3. Soundscapes
+        </button>
+        <button data-nav="review" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">
+          4. Review
+        </button>
+      </nav>
+
+      <!-- Right Controls: Prominent Audio Button + Theme Toggle (No Admin button) -->
+      <div class="flex items-center gap-2.5">
+        
+        <!-- Prominent Audio Button -->
+        <button id="global-audio-btn" onclick="window.soundEngine.toggleMasterAudio()" 
+          class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700/80 transition flex items-center gap-1.5 shadow-sm" 
+          title="Toggle Background Audio">
+          Audio: Muted (Play)
+        </button>
+
+        <!-- Theme Toggle (Light / Dark) -->
+        <button id="theme-toggle-btn" onclick="App.toggleTheme()" 
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700/80 transition"
+          title="Toggle Light / Dark Mode">
+          Theme: Dark
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Mobile Nav Bar -->
+    <div class="md:hidden border-t border-slate-800/80 flex overflow-x-auto p-2 gap-1 text-xs">
+      <button data-nav="study" class="px-2.5 py-1 rounded bg-slate-800 text-white shrink-0">1. Study</button>
+      <button data-nav="gym" class="px-2.5 py-1 rounded text-slate-400 shrink-0">2. Attention</button>
+      <button data-nav="sound" class="px-2.5 py-1 rounded text-slate-400 shrink-0">3. Sounds</button>
+      <button data-nav="review" class="px-2.5 py-1 rounded text-slate-400 shrink-0">4. Review</button>
+    </div>
+  </header>
+
+  <!-- Extension Tamper Polite Warning -->
+  <div id="extension-tamper-notice" class="hidden bg-amber-950/40 border-b border-amber-800/50 p-2.5 text-center text-xs text-amber-300">
+    Polite Notice: An active browser extension or tab-sleeping setting appears to interfere with site focus detection. Please consider disabling it to maintain genuine study focus accountability.
+  </div>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- ============================================================ -->
+    <!-- SECTION 1: STUDY / WORK TIME                                 -->
+    <!-- ============================================================ -->
+    <section id="section-study" class="app-section space-y-8">
+      
+      <div class="text-center max-w-xl mx-auto space-y-2">
+        <h1 class="text-2xl font-bold text-white tracking-tight">Study & Work Session</h1>
+        <p class="text-xs text-slate-400">Choose between Offline mode (auto-pauses when you leave the site) and Online mode (trust-based web research).</p>
+      </div>
+
+      <!-- Mode Selector (Offline vs Online) -->
+      <div class="max-w-md mx-auto flex p-1 rounded-xl bg-slate-900 border border-slate-800 gap-1 text-xs">
+        <button id="mode-pill-offline" onclick="window.studyTimer.setMode('offline')" class="flex-1 py-2 rounded-lg bg-indigo-600 text-white font-semibold transition">
+          Offline Mode
+        </button>
+        <button id="mode-pill-online" onclick="window.studyTimer.setMode('online')" class="flex-1 py-2 rounded-lg text-slate-400 font-semibold transition">
+          Online Mode
+        </button>
+      </div>
+
+      <!-- Timer Card -->
+      <div class="calm-card max-w-md mx-auto p-6 sm:p-8 text-center space-y-6">
+        
+        <span id="timer-mode-badge" class="inline-block text-[11px] font-mono text-indigo-400 px-3 py-1 rounded-full bg-indigo-950/50 border border-indigo-800/40">
+          Offline Mode (Auto-pauses if you leave site)
+        </span>
+
+        <!-- Digital Clock Display (HH:MM:SS) -->
+        <div id="study-timer-display" class="text-6xl sm:text-7xl font-mono font-bold text-white tracking-tight select-none">
+          00:25:00
+        </div>
+
+        <!-- Custom Timer Duration Setup (Limit: 23:59:59) -->
+        <div class="pt-2 border-t border-slate-800/80">
+          <label class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block mb-2">Set Timer Duration (Max 23:59:59)</label>
+          <div class="flex items-center justify-center gap-2 text-xs font-mono">
+            <div class="flex flex-col items-center">
+              <span class="text-[10px] text-slate-500 mb-1">Hours</span>
+              <input type="number" id="input-hours" min="0" max="23" value="0" 
+                class="w-14 py-1.5 text-center rounded-lg bg-slate-900 border border-slate-800 text-white focus:outline-none focus:border-indigo-500"
+                onchange="window.studyTimer.setTime(document.getElementById('input-hours').value, document.getElementById('input-minutes').value, document.getElementById('input-seconds').value)">
+            </div>
+            <span class="text-slate-600 text-base font-bold mt-4">:</span>
+            <div class="flex flex-col items-center">
+              <span class="text-[10px] text-slate-500 mb-1">Mins</span>
+              <input type="number" id="input-minutes" min="0" max="59" value="25" 
+                class="w-14 py-1.5 text-center rounded-lg bg-slate-900 border border-slate-800 text-white focus:outline-none focus:border-indigo-500"
+                onchange="window.studyTimer.setTime(document.getElementById('input-hours').value, document.getElementById('input-minutes').value, document.getElementById('input-seconds').value)">
+            </div>
+            <span class="text-slate-600 text-base font-bold mt-4">:</span>
+            <div class="flex flex-col items-center">
+              <span class="text-[10px] text-slate-500 mb-1">Secs</span>
+              <input type="number" id="input-seconds" min="0" max="59" value="0" 
+                class="w-14 py-1.5 text-center rounded-lg bg-slate-900 border border-slate-800 text-white focus:outline-none focus:border-indigo-500"
+                onchange="window.studyTimer.setTime(document.getElementById('input-hours').value, document.getElementById('input-minutes').value, document.getElementById('input-seconds').value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Background Noise Selector -->
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800/80 text-left text-xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-200">
+              <input type="checkbox" id="bg-noise-checkbox" class="accent-indigo-600 rounded" 
+                onchange="window.studyTimer.toggleBackgroundNoise(this.checked, document.getElementById('bg-noise-select').value)">
+              <span>Enable Background Noise During Session</span>
+            </label>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider font-mono">Audio Sync</span>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[11px] text-slate-400 block">Select Focus Soundscape:</label>
+            <select id="bg-noise-select" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 text-xs focus:outline-none focus:border-indigo-500"
+              onchange="window.studyTimer.toggleBackgroundNoise(document.getElementById('bg-noise-checkbox').checked, this.value)">
+              <option value="brown">Deep Brown Noise (Filters speech & chatter)</option>
+              <option value="rain">Continuous Rain (Soothing precipitation)</option>
+              <option value="waves">Ocean Swell (Rhythmic calming waves)</option>
+              <option value="pink">Pink Noise (Gentle balanced frequencies)</option>
+              <option value="white">Soft White Noise (Uniform background hum)</option>
+              <option value="binaural">10Hz Alpha Waves (Binaural Beats for alertness)</option>
+            </select>
+          </div>
+
+          <div class="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800/60 pt-2 flex items-center justify-between">
+            <span>Audio automatically plays with timer and pauses when timer pauses.</span>
+            <button type="button" onclick="window.soundEngine.setTrackVolume(document.getElementById('bg-noise-select').value, 0.4); document.getElementById('bg-noise-checkbox').checked = true;" 
+              class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold shrink-0">
+              Test Audio
+            </button>
+          </div>
+        </div>
+
+        <!-- Timer Controls -->
+        <div class="flex items-center justify-center gap-3 pt-2">
+          <button id="study-start-btn" onclick="window.studyTimer.isRunning ? window.studyTimer.pause() : window.studyTimer.startSessionInitiation()" 
+            class="flex-1 py-3 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition shadow-sm">
+            Start Focus Session
+          </button>
+          <button onclick="window.studyTimer.reset()" 
+            class="py-3 px-4 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white text-xs font-medium transition" title="Reset to set duration">
+            Reset
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: ATTENTION SPAN TRAINER                            -->
+    <!-- ============================================================ -->
+    <section id="section-gym" class="app-section hidden space-y-10">
+      
+      <div class="max-w-xl space-y-1">
+        <h2 class="text-xl font-bold text-white tracking-tight">Attention Span Gym</h2>
+        <p class="text-xs text-slate-400">Six long, slightly boring exercises designed to build sustained mental vigilance and impulse control, followed by 200 science-backed attention facts.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+
+        <!-- GAME 1: MACKWORTH CLOCK VIGILANCE -->
+        <div class="calm-card p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="font-bold text-white text-sm">1. Mackworth Clock Test</h3>
+              <p class="text-[11px] text-slate-400">Pointer ticks once per second. Click ONLY when it double-skips.</p>
+            </div>
+            <div class="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-1 rounded" id="mack-time">00:00</div>
+          </div>
+
+          <div class="clock-dial">
+            <div id="mackworth-pointer" class="clock-pointer"></div>
+            <div class="clock-center"></div>
+          </div>
+
+          <div class="flex items-center justify-around text-xs font-mono pt-2 border-t border-slate-800">
+            <div>Hits: <span id="mack-hits" class="text-emerald-400 font-bold">0</span></div>
+            <div>Misses: <span id="mack-misses" class="text-rose-400 font-bold">0</span></div>
+            <div>False: <span id="mack-false" class="text-amber-400 font-bold">0</span></div>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="AttentionGym.mackworth.start()" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">Start Clock</button>
+            <button onclick="AttentionGym.mackworth.logJump()" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Log Double Jump</button>
+            <button onclick="AttentionGym.mackworth.stop()" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-400 text-xs">Stop</button>
+          </div>
+        </div>
+
+        <!-- GAME 2: SLOW MONOTONOUS NUMBER STREAM -->
+        <div class="calm-card p-6 space-y-4 flex flex-col justify-between">
+          <div class="border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-white text-sm">2. Monotonous Number Stream</h3>
+            <p class="text-[11px] text-slate-400">Numbers change slowly every 3 seconds. Press when two matching digits appear consecutively.</p>
+          </div>
+
+          <div class="py-12 text-center">
+            <div id="number-stream-display" class="text-7xl font-mono font-bold text-white transition-transform duration-200">
+              --
+            </div>
+          </div>
+
+          <div class="flex items-center justify-around text-xs font-mono border-t border-slate-800 pt-2">
+            <div>Hits: <span id="num-hits" class="text-emerald-400 font-bold">0</span></div>
+            <div>Misses: <span id="num-misses" class="text-rose-400 font-bold">0</span></div>
+            <div>False: <span id="num-false" class="text-amber-400 font-bold">0</span></div>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="AttentionGym.numbers.start()" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">Start Stream</button>
+            <button onclick="AttentionGym.numbers.recordMatch()" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Consecutive Match</button>
+            <button onclick="AttentionGym.numbers.stop()" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-400 text-xs">Stop</button>
+          </div>
+        </div>
+
+        <!-- GAME 3: ZEN BREATH & COUNTING PACER -->
+        <div class="calm-card p-6 space-y-4 text-center">
+          <div class="text-left border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-white text-sm">3. Zen Breath & Counting Pacer</h3>
+            <p class="text-[11px] text-slate-400">Follow the slow 10-second breath circle. Silently count 10 full breaths in your mind.</p>
+          </div>
+
+          <div class="py-6 flex items-center justify-center">
+            <div class="w-32 h-32 rounded-full border border-indigo-400/30 bg-indigo-950/20 zen-breath-circle flex items-center justify-center">
+              <span class="text-[10px] text-indigo-300 font-mono">Breathe</span>
+            </div>
+          </div>
+
+          <div id="zen-status" class="text-xs text-slate-400 min-h-[32px]">Click Start to begin 10-breath cycle.</div>
+
+          <div class="flex gap-2 pt-2">
+            <button onclick="AttentionGym.zenBreath.start()" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">Start Pacer</button>
+            <button onclick="AttentionGym.zenBreath.submitCompletion()" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">I Completed Breath 10</button>
+            <button onclick="AttentionGym.zenBreath.resetWander()" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-400 text-xs" title="Reset if mind drifted">Reset</button>
+          </div>
+        </div>
+
+        <!-- GAME 4: SLOW PURSUIT DOT TRACKER -->
+        <div class="calm-card p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="font-bold text-white text-sm">4. Slow Pursuit Dot Tracking</h3>
+              <p class="text-[11px] text-slate-400">Keep your mouse cursor hovering inside the slowly drifting dot.</p>
+            </div>
+            <div class="text-xs font-mono text-indigo-400">Focus: <span id="pursuit-score" class="font-bold">0s</span></div>
+          </div>
+
+          <div class="flex justify-center">
+            <canvas id="pursuit-canvas" width="300" height="180" class="rounded-xl border border-slate-800 bg-slate-950 cursor-crosshair"></canvas>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="AttentionGym.pursuit.start()" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">Start Pursuit</button>
+            <button onclick="AttentionGym.pursuit.stop()" class="px-4 py-2 rounded-lg bg-slate-900 text-slate-400 text-xs">Stop</button>
+          </div>
+        </div>
+
+        <!-- GAME 5: SLOW SYMBOL SORTER -->
+        <div class="calm-card p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="font-bold text-white text-sm">5. Slow Subtle Symbol Sorter</h3>
+              <p class="text-[11px] text-slate-400">Sort the shape into its bin at an unhurried pace (enforced 1.5s delay).</p>
+            </div>
+            <div class="text-xs font-mono text-slate-400">Sorted: <span id="sorter-score" class="font-bold text-white">0</span></div>
+          </div>
+
+          <div class="py-8 text-center">
+            <div id="sorter-active-symbol" class="text-3xl font-bold text-slate-200 font-mono">
+              Ready
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="AttentionGym.sorter.sortTo('Circle')" class="py-2 rounded bg-slate-900 border border-slate-800 text-[11px] text-slate-300 hover:bg-slate-800">Circle</button>
+            <button onclick="AttentionGym.sorter.sortTo('Square')" class="py-2 rounded bg-slate-900 border border-slate-800 text-[11px] text-slate-300 hover:bg-slate-800">Square</button>
+            <button onclick="AttentionGym.sorter.sortTo('Triangle')" class="py-2 rounded bg-slate-900 border border-slate-800 text-[11px] text-slate-300 hover:bg-slate-800">Triangle</button>
+            <button onclick="AttentionGym.sorter.sortTo('Diamond')" class="py-2 rounded bg-slate-900 border border-slate-800 text-[11px] text-slate-300 hover:bg-slate-800">Diamond</button>
+          </div>
+
+          <button onclick="AttentionGym.sorter.start()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">Start Sorter</button>
+        </div>
+
+        <!-- GAME 6: DUAL-PITCH TONE COUNTER -->
+        <div class="calm-card p-6 space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-white text-sm">6. Dual-Pitch Auditory Tone Counter</h3>
+            <p class="text-[11px] text-slate-400">Tones play every 3.5 seconds. Count the rarer HIGH-PITCH tones in your head.</p>
+          </div>
+
+          <div id="tone-session-status" class="p-3 rounded-lg bg-slate-950 text-xs text-slate-400 min-h-[50px] flex items-center justify-center text-center">
+            Ready to test sustained auditory vigilance.
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="AttentionGym.toneCounter.start()" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">Start 3-Min Tone Stream</button>
+            <button onclick="AttentionGym.toneCounter.stop()" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-400 text-xs">Stop</button>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800 flex items-center gap-2">
+            <input type="number" id="user-tone-guess" placeholder="Your count" class="w-28 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-white">
+            <button onclick="AttentionGym.toneCounter.verifyCount(document.getElementById('user-tone-guess').value)" class="flex-1 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Verify Count</button>
+          </div>
+          <div id="tone-result"></div>
+        </div>
+
+      </div>
+
+      <!-- ==================== 200 ATTENTION FACTS & METHODS ==================== -->
+      <div class="calm-card p-6 sm:p-8 space-y-4 border-indigo-900/30">
+        <div class="flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Attention Research Database</span>
+          <span id="fact-counter-badge" class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 font-mono text-[11px] text-indigo-300">
+            Fact 1 / 200
+          </span>
+        </div>
+
+        <div id="fact-display-text" class="text-sm sm:text-base text-slate-200 min-h-[64px] flex items-center font-medium leading-relaxed">
+          Loading science-backed attention fact...
+        </div>
+
+        <div class="pt-2">
+          <button id="fact-next-btn" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition flex items-center gap-2">
+            <span>Next Fact / Method</span> →
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: SOUNDSCAPES STUDIO                                -->
+    <!-- ============================================================ -->
+    <section id="section-sound" class="app-section hidden space-y-8">
+      
+      <div class="max-w-xl space-y-1">
+        <h2 class="text-xl font-bold text-white tracking-tight">Procedural Soundscape Studio</h2>
+        <p class="text-xs text-slate-400">100% offline Web Audio synthesizer. Continuous, uncompressed, zero bandwidth audio.</p>
+      </div>
+
+      <!-- Live Active Audio Status Banner -->
+      <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="soundscape-active-status" class="font-mono text-indigo-400 font-semibold">Now Playing: None (Audio is Muted)</span>
+        </div>
+        <button onclick="window.soundEngine.pauseAll()" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 text-[11px] font-semibold border border-rose-900/40">
+          Mute All
+        </button>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        
+        <div class="calm-card p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-200">Deep Brown Noise</span>
+            <span id="val-brown" class="font-mono text-indigo-400">0%</span>
+          </div>
+          <input type="range" id="slider-brown" min="0" max="1" step="0.01" value="0" class="sound-slider w-full h-1.5 bg-slate-800 rounded cursor-pointer"
+            oninput="window.soundEngine.setTrackVolume('brown', this.value); document.getElementById('val-brown').textContent = Math.round(this.value*100)+'%'">
+          <div class="flex gap-2 pt-1 text-[11px]">
+            <button onclick="window.soundEngine.setTrackVolume('brown', 0.4); document.getElementById('slider-brown').value = 0.4; document.getElementById('val-brown').textContent = '40%';" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">Play (40%)</button>
+            <button onclick="window.soundEngine.setTrackVolume('brown', 0); document.getElementById('slider-brown').value = 0; document.getElementById('val-brown').textContent = '0%';" class="px-3 py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400">Stop</button>
+          </div>
+        </div>
+
+        <div class="calm-card p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-200">Continuous Rain</span>
+            <span id="val-rain" class="font-mono text-indigo-400">0%</span>
+          </div>
+          <input type="range" id="slider-rain" min="0" max="1" step="0.01" value="0" class="sound-slider w-full h-1.5 bg-slate-800 rounded cursor-pointer"
+            oninput="window.soundEngine.setTrackVolume('rain', this.value); document.getElementById('val-rain').textContent = Math.round(this.value*100)+'%'">
+          <div class="flex gap-2 pt-1 text-[11px]">
+            <button onclick="window.soundEngine.setTrackVolume('rain', 0.4); document.getElementById('slider-rain').value = 0.4; document.getElementById('val-rain').textContent = '40%';" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">Play (40%)</button>
+            <button onclick="window.soundEngine.setTrackVolume('rain', 0); document.getElementById('slider-rain').value = 0; document.getElementById('val-rain').textContent = '0%';" class="px-3 py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400">Stop</button>
+          </div>
+        </div>
+
+        <div class="calm-card p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-200">Ocean Swell Waves</span>
+            <span id="val-waves" class="font-mono text-indigo-400">0%</span>
+          </div>
+          <input type="range" id="slider-waves" min="0" max="1" step="0.01" value="0" class="sound-slider w-full h-1.5 bg-slate-800 rounded cursor-pointer"
+            oninput="window.soundEngine.setTrackVolume('waves', this.value); document.getElementById('val-waves').textContent = Math.round(this.value*100)+'%'">
+          <div class="flex gap-2 pt-1 text-[11px]">
+            <button onclick="window.soundEngine.setTrackVolume('waves', 0.4); document.getElementById('slider-waves').value = 0.4; document.getElementById('val-waves').textContent = '40%';" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">Play (40%)</button>
+            <button onclick="window.soundEngine.setTrackVolume('waves', 0); document.getElementById('slider-waves').value = 0; document.getElementById('val-waves').textContent = '0%';" class="px-3 py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400">Stop</button>
+          </div>
+        </div>
+
+        <div class="calm-card p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-200">Balanced Pink Noise</span>
+            <span id="val-pink" class="font-mono text-indigo-400">0%</span>
+          </div>
+          <input type="range" id="slider-pink" min="0" max="1" step="0.01" value="0" class="sound-slider w-full h-1.5 bg-slate-800 rounded cursor-pointer"
+            oninput="window.soundEngine.setTrackVolume('pink', this.value); document.getElementById('val-pink').textContent = Math.round(this.value*100)+'%'">
+          <div class="flex gap-2 pt-1 text-[11px]">
+            <button onclick="window.soundEngine.setTrackVolume('pink', 0.4); document.getElementById('slider-pink').value = 0.4; document.getElementById('val-pink').textContent = '40%';" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">Play (40%)</button>
+            <button onclick="window.soundEngine.setTrackVolume('pink', 0); document.getElementById('slider-pink').value = 0; document.getElementById('val-pink').textContent = '0%';" class="px-3 py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400">Stop</button>
+          </div>
+        </div>
+
+        <div class="calm-card p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-200">Soft White Noise</span>
+            <span id="val-white" class="font-mono text-indigo-400">0%</span>
+          </div>
+          <input type="range" id="slider-white" min="0" max="1" step="0.01" value="0" class="sound-slider w-full h-1.5 bg-slate-800 rounded cursor-pointer"
+            oninput="window.soundEngine.setTrackVolume('white', this.value); document.getElementById('val-white').textContent = Math.round(this.value*100)+'%'">
+          <div class="flex gap-2 pt-1 text-[11px]">
+            <button onclick="window.soundEngine.setTrackVolume('white', 0.4); document.getElementById('slider-white').value = 0.4; document.getElementById('val-white').textContent = '40%';" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">Play (40%)</button>
+            <button onclick="window.soundEngine.setTrackVolume('white', 0); document.getElementById('slider-white').value = 0; document.getElementById('val-white').textContent = '0%';" class="px-3 py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400">Stop</button>
+          </div>
+        </div>
+
+        <div class="calm-card p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-200">Binaural Beats</span>
+            <span id="val-binaural" class="font-mono text-indigo-400">0%</span>
+          </div>
+          <input type="range" id="slider-binaural" min="0" max="1" step="0.01" value="0" class="sound-slider w-full h-1.5 bg-slate-800 rounded cursor-pointer"
+            oninput="window.soundEngine.setTrackVolume('binaural', this.value); document.getElementById('val-binaural').textContent = Math.round(this.value*100)+'%'">
+          <div class="grid grid-cols-4 gap-1 text-[10px] pt-1">
+            <button onclick="window.soundEngine.setBinauralType('theta'); window.soundEngine.setTrackVolume('binaural', 0.35); document.getElementById('slider-binaural').value = 0.35;" class="py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400">Theta 6Hz</button>
+            <button onclick="window.soundEngine.setBinauralType('alpha'); window.soundEngine.setTrackVolume('binaural', 0.35); document.getElementById('slider-binaural').value = 0.35;" class="py-1 rounded bg-slate-900 hover:bg-slate-800 text-indigo-300">Alpha 10Hz</button>
+            <button onclick="window.soundEngine.setBinauralType('beta'); window.soundEngine.setTrackVolume('binaural', 0.35); document.getElementById('slider-binaural').value = 0.35;" class="py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400">Beta 16Hz</button>
+            <button onclick="window.soundEngine.setBinauralType('gamma'); window.soundEngine.setTrackVolume('binaural', 0.35); document.getElementById('slider-binaural').value = 0.35;" class="py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400">Gamma 40Hz</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="text-center pt-2">
+        <button onclick="window.soundEngine.pauseAll()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-rose-300 border border-rose-900/40 text-xs font-semibold">
+          Pause All Sounds
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: REVIEW & FEEDBACK (CLEAN - NO IB TEXT)            -->
+    <!-- ============================================================ -->
+    <section id="section-review" class="app-section hidden space-y-8 max-w-xl mx-auto">
+      
+      <div class="space-y-1 text-center">
+        <h2 class="text-xl font-bold text-white tracking-tight">Review & Feedback</h2>
+        <p class="text-xs text-slate-400">Share your experience testing FocusLab. Every review helps us refine our tools.</p>
+      </div>
+
+      <form id="review-submission-form" class="calm-card p-6 sm:p-8 space-y-5 text-xs">
+        
+        <div class="space-y-1.5">
+          <label class="font-semibold text-slate-200 block">Overall Focus Effectiveness Rating</label>
+          <div class="flex items-center gap-4">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rating" value="5" checked class="accent-indigo-600"> 5/5 Excellent</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rating" value="4" class="accent-indigo-600"> 4/5 Good</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rating" value="3" class="accent-indigo-600"> 3/5 Average</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="rating" value="2" class="accent-indigo-600"> 2/5 Poor</label>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="font-semibold text-slate-200 block">Which study mode did you test?</label>
+          <select name="modeTested" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200">
+            <option value="Offline Mode (with auto-pause)">Offline Mode (with auto-pause)</option>
+            <option value="Online Mode (trust-based)">Online Mode (trust-based)</option>
+            <option value="Attention Gym Games">Attention Gym Games</option>
+            <option value="Procedural Soundscapes">Procedural Soundscapes</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="font-semibold text-slate-200 block">What should we do to improve the site?</label>
+          <textarea name="improvementAdvice" rows="4" required placeholder="Tell us what features felt helpful, what felt distracting, or what we should add to help you concentrate better..." 
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 leading-relaxed"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
+          Submit Review
+        </button>
+      </form>
+
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- ADMIN PANEL (ACCESSED STRICTLY VIA URL: admin/panel)         -->
+    <!-- ============================================================ -->
+    <section id="section-admin" class="app-section hidden space-y-8">
+      
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-xl font-bold text-white tracking-tight">
+            FocusLab Admin Panel
+          </h2>
+          <p class="text-xs text-slate-400">Authenticated administration & audio customization.</p>
+        </div>
+        <button onclick="App.switchView('study')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs">
+          Return to Site
+        </button>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="flex p-1 rounded-xl bg-slate-900 border border-slate-800 gap-1 text-xs max-w-md">
+        <button data-admin-tab="reviews" class="flex-1 py-2 rounded-lg bg-indigo-600 text-white font-semibold transition">
+          Reviews
+        </button>
+        <button data-admin-tab="sounds" class="flex-1 py-2 rounded-lg text-slate-400 font-semibold transition">
+          Sound Manager
+        </button>
+      </div>
+
+      <!-- TAB 1: REVIEWS -->
+      <div id="admin-pane-reviews" class="admin-tab-pane space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-white text-sm">Submitted User Reviews</h3>
+          <button onclick="localStorage.removeItem('focuslab_reviews'); App.renderAdminReviews(); AppModal.toast('Reviews cleared.');" class="px-3 py-1 rounded bg-rose-950/40 text-rose-300 border border-rose-900/50 text-[11px]">
+            Clear Reviews
+          </button>
+        </div>
+        <div id="admin-reviews-list" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 2: SOUND MANAGER (EASY AUDIO CONTROLS) -->
+      <div id="admin-pane-sounds" class="admin-tab-pane hidden space-y-5 max-w-2xl">
+        
+        <!-- Live Active Audio Status Banner -->
+        <div class="calm-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs border-indigo-900/40">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <div>
+              <span class="text-slate-400 block text-[10px] uppercase tracking-wider font-mono">Current Custom Sound</span>
+              <span id="admin-sound-active-status" class="font-bold text-slate-200 text-sm">Inactive</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="admin-stop-custom-sound" class="px-4 py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 font-semibold border border-rose-800/60 transition">
+              Stop All Audio
+            </button>
+          </div>
+        </div>
+
+        <!-- Duration Selector (Easy Chips) -->
+        <div class="calm-card p-4 space-y-2 text-xs">
+          <label class="font-semibold text-slate-200 block">Playback Duration (Auto-Revert Timer)</label>
+          <div class="flex flex-wrap gap-2" id="admin-duration-chips">
+            <button type="button" data-duration="0" class="admin-dur-btn px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold transition">Permanent</button>
+            <button type="button" data-duration="10" class="admin-dur-btn px-3.5 py-1.5 rounded-lg bg-slate-900 text-slate-400 font-semibold border border-slate-800 hover:text-white transition">10 Mins</button>
+            <button type="button" data-duration="25" class="admin-dur-btn px-3.5 py-1.5 rounded-lg bg-slate-900 text-slate-400 font-semibold border border-slate-800 hover:text-white transition">25 Mins (Pomodoro)</button>
+            <button type="button" data-duration="50" class="admin-dur-btn px-3.5 py-1.5 rounded-lg bg-slate-900 text-slate-400 font-semibold border border-slate-800 hover:text-white transition">50 Mins (Deep Work)</button>
+          </div>
+        </div>
+
+        <!-- Method A: YouTube Audio (Most Popular) -->
+        <div class="calm-card p-5 sm:p-6 space-y-4 text-xs">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <div>
+              <h3 class="font-bold text-white text-sm">Option A: Stream from YouTube (Audio Only)</h3>
+              <p class="text-slate-400 text-[11px]">Paste any link or embed code. Video display will stay 100% hidden.</p>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-950/60 text-indigo-300 border border-indigo-800/40">Easiest</span>
+          </div>
+
+          <div class="space-y-2">
+            <textarea id="admin-yt-url" rows="2" placeholder="Paste YouTube link (https://www.youtube.com/watch?v=...) or embed <iframe> code here..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs font-mono focus:outline-none focus:border-indigo-500"></textarea>
+            
+            <!-- Quick 1-Click Samples -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-[10px] text-slate-400">Quick Samples:</span>
+              <button type="button" onclick="document.getElementById('admin-yt-url').value = 'https://www.youtube.com/watch?v=jfKfPfyJRdk'; document.getElementById('admin-play-yt-btn').click();" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-indigo-300 text-[10px] border border-slate-800">Lofi Girl Stream</button>
+              <button type="button" onclick="document.getElementById('admin-yt-url').value = 'https://www.youtube.com/watch?v=mPZkdNFkNps'; document.getElementById('admin-play-yt-btn').click();" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-indigo-300 text-[10px] border border-slate-800">Deep Rain & Thunder</button>
+              <button type="button" onclick="document.getElementById('admin-yt-url').value = 'https://www.youtube.com/watch?v=e3L1PIY1pN8'; document.getElementById('admin-play-yt-btn').click();" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-indigo-300 text-[10px] border border-slate-800">Peaceful Library</button>
+            </div>
+          </div>
+
+          <button id="admin-play-yt-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition">
+            Start YouTube Audio Stream
+          </button>
+        </div>
+
+        <!-- Method B: Upload File (.mp4, .ogg, .mp3) -->
+        <div class="calm-card p-5 sm:p-6 space-y-4 text-xs">
+          <div class="border-b border-slate-800 pb-2">
+            <h3 class="font-bold text-white text-sm">Option B: Upload Local File (.mp4, .ogg, .mp3)</h3>
+            <p class="text-slate-400 text-[11px]">Select any local media file from your device.</p>
+          </div>
+
+          <div class="space-y-3">
+            <input type="file" id="admin-audio-file" accept=".mp4,.ogg,.mp3,audio/*,video/mp4" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer">
+            <button id="admin-play-file-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition">
+              Play Uploaded Local File
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== IN-SITE MODALS ==================== -->
+
+  <!-- Global Custom In-Site Modal (Replaces all native alert/confirm/prompts) -->
+  <div id="global-insite-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden"></div>
+
+  <!-- POPUP 1: OFFLINE LEAVE SITE POPUP -->
+  <div id="offline-left-popup" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="calm-card max-w-md w-full p-6 sm:p-8 text-center space-y-5 border-indigo-900/50 shadow-2xl">
+      <div class="px-3 py-1 rounded bg-indigo-950/80 border border-indigo-800/60 text-indigo-300 inline-block font-mono text-xs">
+        PAUSED
+      </div>
+      <div class="space-y-2">
+        <h3 class="text-lg font-bold text-white">Focus Paused</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          You have left the site, and the timer has been paused. Click the button below to resume it.
+        </p>
+      </div>
+      <button onclick="window.studyTimer.resumeFromLeftPopup()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shadow-lg">
+        Resume Focus Session
+      </button>
+    </div>
+  </div>
+
+  <!-- POPUP 2: ONLINE TRUST POPUP -->
+  <div id="online-trust-popup" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="calm-card max-w-md w-full p-6 sm:p-8 text-center space-y-5 border-slate-700/80 shadow-2xl">
+      <div class="px-3 py-1 rounded bg-slate-900 border border-slate-800 text-slate-300 inline-block font-mono text-xs">
+        NOTICE
+      </div>
+      <div class="space-y-2">
+        <h3 class="text-lg font-bold text-white">Online Research Session</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          This site cannot track what you do after you leave it, so it trusts you to not click on distractions, do not betray that trust.
+        </p>
+      </div>
+      <button onclick="window.studyTimer.confirmOnlineStart()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shadow-lg">
+        I Understand & Start
+      </button>
+    </div>
+  </div>
+
+  <!-- POPUP 3: SESSION COMPLETED CELEBRATION -->
+  <div id="session-ended-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="calm-card max-w-md w-full p-6 sm:p-8 text-center space-y-4 border-slate-700 shadow-2xl">
+      <div class="text-xs font-mono text-indigo-400 font-bold uppercase tracking-widest">[Session Complete]</div>
+      <h3 class="text-lg font-bold text-white">Focus Block Finished</h3>
+      <p class="text-xs text-slate-300">Your scheduled focus block has finished. Rest your eyes and take a slow breath.</p>
+      <button onclick="document.getElementById('session-ended-modal').classList.add('hidden')" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- POPUP 4: REVIEW THANKS POPUP -->
+  <div id="review-thanks-popup" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="calm-card max-w-md w-full p-6 sm:p-8 text-center space-y-4 border-slate-700 shadow-2xl">
+      <div class="text-xs font-mono text-emerald-400 font-bold uppercase tracking-widest">[Submitted]</div>
+      <h3 class="text-lg font-bold text-white">Review Received</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Thanks for submitting a review. Every review helps us improve. We will definitely work on this advice and try doing our best for this.
+      </p>
+      <span class="text-[10px] text-slate-500 block">Redirecting back to site...</span>
+    </div>
+  </div>
+
+  <!-- In-Site Toast Banner -->
+  <div id="site-toast-banner" class="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs font-semibold shadow-2xl hidden"></div>
+
+  <!-- Hidden YouTube Audio Player Container -->
+  <div id="youtube-hidden-audio-container" style="display: none; width: 0; height: 0; overflow: hidden;"></div>
+
+  <!-- App Script Entrypoint -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
